@@ -3,12 +3,12 @@
 
 # Pollen - tools for working with aerobiological data
 
-[![R-CMD-check](https://github.com/Nowosad/pollen/workflows/pkgdown/badge.svg)](https://github.com/Nowosad/pollen/actions)
+[![CI](https://github.com/Nowosad/pollen/actions/workflows/pkgdown.yaml/badge.svg?branch=master)](https://github.com/Nowosad/pollen/actions/workflows/pkgdown.yaml)
 [![codecov](https://codecov.io/gh/Nowosad/pollen/branch/master/graph/badge.svg)](https://app.codecov.io/gh/Nowosad/pollen?branch=master)
 [![CRAN
-version](http://www.r-pkg.org/badges/version/pollen)](https://cran.r-project.org/package=pollen)
-[![CRAN RStudio mirror
-downloads](http://cranlogs.r-pkg.org/badges/pollen)](https://cran.r-project.org/package=pollen)
+version](https://www.r-pkg.org/badges/version/pollen)](https://cran.r-project.org/package=pollen)
+[![CRAN
+downloads](https://cranlogs.r-pkg.org/badges/pollen)](https://cran.r-project.org/package=pollen)
 
 The **pollen** package is a set of functions for working with
 aerobiological data. It takes care of some of the most widely use
