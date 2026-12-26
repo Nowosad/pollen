@@ -1,8 +1,20 @@
-context("gdd")
-expect_numeric <- function(x) expect_is(x, "numeric")
+test_that("GDD types and aliases apply the correct cutoffs", {
+  tmax <- c(3, 10, 20, 25, 30)
+  tmin <- c(1, 0, 10, 15, 22)
+  for (type in c("A", "B", "extrema")) {
+    expect_equal(gdd(tmax, tmin, 5, type = type), c(0, 2.5, 12.5, 27.5, 48.5))
+  }
+  for (type in c("C", "extrema_capped")) {
+    expect_equal(gdd(tmax, tmin, 5, 20, type), c(0, 2.5, 12.5, 25, 40))
+  }
+  for (type in c("D", "extrema_exclude_day")) {
+    expect_equal(gdd(tmax, tmin, 5, 20, type), c(0, 2.5, 12.5, 12.5, 12.5))
+  }
+})
 
-test_that("gdd works", {
-  df <- data.frame(tmax = runif(100, 6, 10), tmin = runif(100, 4, 6))
-  results <- gdd(df$tmax, df$tmin, tbase = 5, tbase_max = 30)
-  expect_numeric(results)
+test_that("GDD rejects invalid types, temperatures and cutoffs", {
+  expect_error(gdd(25, 0, 5, 20, "extrema_c"), "type")
+  expect_error(gdd(c(10, 15), 5, 5, 20), "length")
+  expect_error(gdd(8, 10, 5, 20), "tmax")
+  expect_error(gdd(10, 8, 20, 5), "tbase_max")
 })
