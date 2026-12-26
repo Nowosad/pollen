@@ -10,13 +10,14 @@
 Source:
 [`inst/CITATION`](https://github.com/Nowosad/pollen/blob/master/inst/CITATION)
 
-Nowosad, Jakub (2019). pollen: Analysis of Aerobiological Data. R
-package version 0.71.0. https://github.com/Nowosad/pollen
+Nowosad, J. (2026). pollen: Analysis of Aerobiological Data (Version
+0.90.0) \[R package\]. https://doi.org/10.32614/CRAN.package.pollen
 
     @Manual{,
-      title = {pollen: Analysis of Aerobiological Data},
       author = {Jakub Nowosad},
-      year = {2019},
-      note = {R package version 0.71},
-      url = {https://CRAN.R-project.org/package=pollen},
+      title = {pollen: Analysis of Aerobiological Data},
+      year = {2026},
+      note = {R package version 0.90.0},
+      doi = {10.32614/CRAN.package.pollen},
+      url = {https://jakubnowosad.com/pollen/},
     }

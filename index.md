@@ -104,17 +104,11 @@ vignette](https://jakubnowosad.com/pollen/articles/gdd.html).
 
 ## Citation
 
-To cite the `pollen` package in publications, please use:
+> Nowosad, J. (2026). pollen: Analysis of Aerobiological Data (Version
+> 0.90.0) \[R package\]. <https://doi.org/10.32614/CRAN.package.pollen>
 
-Nowosad, Jakub (2019). pollen: Analysis of Aerobiological Data. R
-package version 0.71.0. <https://github.com/Nowosad/pollen>
-
-LaTeX/BibTeX version can be obtained with:
-
-``` R
-library(pollen)
-citation("pollen")
-```
+Run `citation("pollen")` to get the citation and BibTeX entry for your
+installed version.
 
 ## Contributions
 
