@@ -1,10 +1,10 @@
-pandoc: 3.1.3
-pkgdown: 2.1.3
+pandoc: 3.7.0.2
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   gdd: gdd.html
   intro: intro.html
-last_built: 2025-09-30T08:04Z
+last_built: 2026-12-26T18:45Z
 urls:
   reference: https://jakubnowosad.com/pollen/reference
   article: https://jakubnowosad.com/pollen/articles
