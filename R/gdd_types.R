@@ -39,11 +39,11 @@ gdd_types <- dplyr::tribble(
 
   "B", "extrema", "extrema", "none",
   "Raise both daily extrema to at least the base temperature before averaging.",
-  "McMaster1997", "Method 2",
+  "mcmasterGrowingDegreedaysOne1997", "Method 2",
 
   "C", "extrema_capped", "extrema", "cap",
   "Limit both daily extrema to the lower and upper thresholds before averaging.",
-  "McMaster1997", "Method 2 with upper threshold",
+  "mcmasterGrowingDegreedaysOne1997", "Method 2 with upper threshold",
 
   "D", "extrema_exclude_day", "extrema", "exclude_day",
   "Use type B but add no heat on days when the maximum exceeds the upper threshold.",
