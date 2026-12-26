@@ -33,6 +33,7 @@
 #' base_temp(tavg = tavg, d = d, type = "cv_day")
 #' base_temp(tavg = tavg, d = d, type = "y_i")
 base_temp = function(tavg, d, type){
+        if (length(tavg) != length(d)) stop("tavg and d must have the same length.")
         if (type == "sd_gdd"){
                 base_temp = sd_gdd_method(tavg, d)
         } else if (type == "sd_day") {
@@ -44,6 +45,7 @@ base_temp = function(tavg, d, type){
         } else {
                 stop(call. = FALSE, 'The type argument must be either "sd_gdd", "sd_day", "cv_day", or "y_i"')
         }
+        if (!is.finite(base_temp)) return(NA_real_)
         return(base_temp)
 }
 
@@ -62,7 +64,7 @@ sd_day_method = function(tavg, d){
         n = length(tavg)
         
         divid = ((sum(t_i*d))^2) - (n * sum(t_i^2 * d^2))
-        divis = (n * sum(d^2 * t_i)) - (n * sum(t_i * d) * sum(d))
+        divis = (sum(t_i * d) * sum(d)) - (n * sum(d^2 * t_i))
         base_temp = tavg_overall - divid / divis
         return(base_temp)
 }
