@@ -17,6 +17,7 @@
 #' pollen_index(value = df$birch, date = df$date)
 
 pollen_index = function(value, date){
+        check_pollen_data(value, date)
         sum(value)/length(unique(year(date)))
 }
 
