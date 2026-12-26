@@ -15,7 +15,11 @@ gdd(tmax, tmin, tbase, tbase_max, type = "C")
 
 \item{tbase_max}{maximum base temperature}
 
-\item{type}{either "B", "C", or "D". The default is "C". Type "B" - The heat units are calculated based on the difference between the mean daily temperature and the threshold (`tbase`). In the case when the value of `tmin` is lower than `tbase`, then it is replaced by `tbase`. Type `"C"` - same as type `"B"` and when the value of `tmax` is larger than `tbase_max`, then it is replaced by `tbase_max`. Type `"D"`- same as type `"B"` and when the value of `tmax` is larger than `tbase_max`, then no heat units are added.}
+\item{type}{A code or alias from \code{\link{gdd_types}}.
+Type \code{"B"} raises both temperatures to at least \code{tbase}.
+Type \code{"C"} (the default) also caps both at \code{tbase_max}.
+Type \code{"D"} uses B but contributes zero on days when the maximum
+exceeds \code{tbase_max}.}
 }
 \value{
 a numeric vector with GDD values
@@ -34,6 +38,8 @@ gdd(tmax = df$tmax, tmin = df$tmin, tbase = 5, tbase_max = 30)
 }
 \references{
 Baskerville, G., & Emin, P. (1969). Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures. Ecology, 50(3), 514-517. doi:10.2307/1933912
+
+McMaster, G. S., & Wilhelm, W. W. (1997). Growing degree-days: one equation, two interpretations. Agricultural and Forest Meteorology, 87, 291-300. doi:10.1016/S0168-1923(97)00027-0
 }
 \seealso{
 [base_temp()] for determining a base temperature

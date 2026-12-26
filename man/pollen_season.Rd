@@ -9,14 +9,15 @@ pollen_season(value, date, method, threshold = NULL)
 \arguments{
 \item{value}{pollen concentration values}
 
-\item{date}{dates}
+\item{date}{unique dates of class \code{Date}, one per observation}
 
-\item{method}{the pollen season method - "90", "95", "98", "Mesa", "Jager", "Lejoly", or "Driessen"}
+\item{method}{A method from \code{\link{pollen_season_methods}}.}
 
 \item{threshold}{a threshold value used for the "Driessen" method}
 }
 \value{
-a data.frame object with year, date of pollen season start and date of pollen season end
+a data.frame with year, start and end (only year and start for "Driessen").
+  Undetermined limits are returned as missing dates with a warning.
 }
 \description{
 This function calculates the start and the end of pollen season for each year
@@ -38,9 +39,9 @@ pollen_count \%>\% split(., .$site) \%>\%
 \references{
 Nilsson S. and Persson S.: 1981, Tree pollen spectra in the Stockholm region (Sweden) 1973-1980, Grana 20, 179-182.
 
-Andersen T.B.: 1991, A model to predict the beginning of the pollen season, Grana 30, 269-275.
+Goldberg C., Buch H., Moseholm L. and Weeke E.R.: 1988, Airborne pollen records in Denmark, 1977-1986, Grana 27, 209-217.
 
-Torben B.A.: 1991, A model to predict the beginning of the pollen season, Grana 30, 269-275.
+Andersen T.B.: 1991, A model to predict the beginning of the pollen season, Grana 30, 269-275.
 
 Galan C., Emberlin J., Dominguez E., Bryant R.H. and Villamandos F.: 1995, A comparative analysis of daily variations in the Gramineae pollen counts at Cordoba, Spain and London, UK, Grana 34, 189-198.
 

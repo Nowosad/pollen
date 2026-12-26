@@ -4,16 +4,20 @@
 \alias{outliers_replacer}
 \title{A Outliers Replacer Function}
 \usage{
-outliers_replacer(value, date, threshold = 5, sum_percent = 100)
+outliers_replacer(value, date, threshold = 5, sum_percent = 100, na.rm = FALSE)
 }
 \arguments{
 \item{value}{pollen concentration values}
 
-\item{date}{dates}
+\item{date}{unique dates of class \code{Date} or character strings in YYYY-MM-DD format}
 
 \item{threshold}{a number indicating how many times outlying value needs to be larger than the background to be replaced (default is 5)}
 
-\item{sum_percent}{a sum_percent parameter}
+\item{sum_percent}{divisor for the observed annual sum (100 gives a 1\% cutoff)}
+
+\item{na.rm}{If \code{FALSE} (the default), years with missing concentrations
+are left unchanged. If \code{TRUE}, missing concentrations are omitted
+from the annual sum. All four neighbouring days must still have observations.}
 }
 \value{
 a new data.frame object with replaced outliers
