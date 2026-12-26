@@ -4,7 +4,7 @@
 \alias{pollen_season}
 \title{A Pollen Season Function}
 \usage{
-pollen_season(value, date, method, threshold = NULL)
+pollen_season(value, date, method, threshold = NULL, na.rm = FALSE)
 }
 \arguments{
 \item{value}{pollen concentration values}
@@ -14,6 +14,9 @@ pollen_season(value, date, method, threshold = NULL)
 \item{method}{A method from \code{\link{pollen_season_methods}}.}
 
 \item{threshold}{a threshold value used for the "Driessen" method}
+
+\item{na.rm}{If \code{TRUE}, omit missing concentrations within each year.
+Calendar gaps are preserved and years with no observations retain missing limits.}
 }
 \value{
 a data.frame with year, start and end (only year and start for "Driessen").

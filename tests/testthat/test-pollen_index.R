@@ -3,6 +3,13 @@ test_that("pollen index averages annual sums for matching values and dates", {
   expect_equal(pollen_index(c(6, 3, 1), dates), 5)
   expect_error(pollen_index(1, dates), "length")
   expect_error(pollen_index(1:3, replace(dates, 2, NA)), "date")
+  expect_error(pollen_index(1:3, dates[c(1, 2, 1)]), "one observation per date")
+})
+
+test_that("na.rm counts years with observed zeros and skips entirely missing years", {
+  dates <- as.Date(c("2022-12-31", "2023-01-01", "2024-01-01", "2024-01-02"))
+  expect_equal(pollen_index(c(NA, 0, 10, NA), dates, na.rm = TRUE), 5)
+  expect_identical(pollen_index(NA, dates[1], na.rm = TRUE), NA_real_)
 })
 
 test_that("pollen concentrations must be finite and non-negative or missing", {

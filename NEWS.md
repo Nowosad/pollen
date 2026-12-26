@@ -4,13 +4,13 @@
 
 * `gdd_types`, `base_temp_types` and `pollen_season_methods` describe the available methods and cite their sources.
 * `gdd()` accepts descriptive names such as `"extrema_capped"` alongside the existing letter codes.
-* Set `na.rm = TRUE` in `outliers_replacer()` to process years with missing pollen concentrations.
-  By default, it leaves those years unchanged.
+* Set `na.rm = TRUE` in `pollen_season()`, `pollen_index()` or `outliers_replacer()` to omit missing pollen concentrations from calculations.
+  By default, `outliers_replacer()` leaves years with missing concentrations unchanged.
 * `pollen_season()` returns `NA` for dates it cannot determine and lists the affected years in a warning.
 
 ## Input changes
 
-* `pollen_season()` and `outliers_replacer()` now reject missing or duplicate dates.
+* `pollen_season()`, `pollen_index()` and `outliers_replacer()` now reject missing or duplicate dates.
   For `outliers_replacer()`, supply `Date` values or `YYYY-MM-DD` strings.
 
 ## Bug fixes

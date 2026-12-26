@@ -3,7 +3,9 @@
 #' This function calculates the Pollen Index (PI), which is implemented as
 #' the average amount of annual pollen collected based on the input data
 #' @param value pollen concentration values
-#' @param date dates 
+#' @param date unique dates, one per observation
+#' @param na.rm If \code{TRUE}, omit missing concentrations and exclude years
+#'   with no observed values from the average.
 #' 
 #' @importFrom lubridate year is.Date
 #' 
@@ -16,8 +18,11 @@
 #' df <- subset(pollen_count, site == 'Oz')
 #' pollen_index(value = df$birch, date = df$date)
 
-pollen_index = function(value, date){
+pollen_index = function(value, date, na.rm = FALSE){
         check_pollen_data(value, date)
-        sum(value)/length(unique(year(date)))
+        if (all(is.na(value))) return(NA_real_)
+        years <- year(date)
+        if (na.rm) years <- years[!is.na(value)]
+        sum(value, na.rm = na.rm) / length(unique(years))
 }
 

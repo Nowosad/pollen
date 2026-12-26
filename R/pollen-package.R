@@ -5,12 +5,15 @@
 if (getRversion() >= "2.15.1") utils::globalVariables(c("."))
 
 check_pollen_data <- function(value, date) {
-  if (!is.numeric(value)) stop("value must be numeric.")
+  if (!is.numeric(value) && !(is.logical(value) && all(is.na(value)))) {
+    stop("value must be numeric.")
+  }
   if (any(value < 0, na.rm = TRUE) || any(is.infinite(value))) {
     stop("value must contain only finite non-negative concentrations or missing values.")
   }
   if (length(value) != length(date)) stop("value and date must have the same length.")
   if (anyNA(date)) stop("date cannot contain missing values.")
+  if (anyDuplicated(date)) stop("Supply only one observation per date.")
 }
 
 has_reached <- function(x, threshold) {

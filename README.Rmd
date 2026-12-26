@@ -60,6 +60,22 @@ pollen_season(value = df$birch, date = df$date, method = "95")
 
 More examples of pollen seasons' calculations can be found in [the first package vignette](https://jakubnowosad.com/pollen/articles/intro.html).
 
+### Handling missing and incomplete pollen records
+
+`pollen_season()`, `pollen_index()` and `outliers_replacer()` follow the same conventions for daily observations.
+
+- **Zero concentrations** (`0`) are valid observations.
+- **Missing concentrations** (`NA` or `NaN`) indicate that a measurement is unavailable.
+- **Gaps in the calendar** remain unfilled and break runs of consecutive days.
+- **Missing or duplicate dates** in the supplied records raise an error.
+
+By default, `na.rm = FALSE`.
+Set `na.rm = TRUE` to use the available measurements.
+If all measurements for a year are missing, `pollen_season()` returns `NA` for the season limits.
+With `na.rm = TRUE`, `pollen_index()` excludes that year from the average.
+
+The package does not interpolate missing measurements or assess whether a record is complete enough for analysis.
+
 ### Growing degree days (GDD) calculation
 
 Examples of Growing degree days (GDD) calculations can be found in [the second package vignette](https://jakubnowosad.com/pollen/articles/gdd.html).

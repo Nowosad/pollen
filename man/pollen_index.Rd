@@ -4,12 +4,15 @@
 \alias{pollen_index}
 \title{A Pollen Index Function}
 \usage{
-pollen_index(value, date)
+pollen_index(value, date, na.rm = FALSE)
 }
 \arguments{
 \item{value}{pollen concentration values}
 
-\item{date}{dates}
+\item{date}{unique dates, one per observation}
+
+\item{na.rm}{If \code{TRUE}, omit missing concentrations and exclude years
+with no observed values from the average.}
 }
 \description{
 This function calculates the Pollen Index (PI), which is implemented as

@@ -59,6 +59,14 @@ test_that("missing and undetected seasons do not abort other years", {
   expect_equal(result$end, result$start)
 })
 
+test_that("na.rm preserves calendar gaps and years with no observations", {
+  dates <- as.Date("2023-12-31") + 0:5
+  values <- c(NA, 0, 0, 90, NA, 10)
+  expect_warning(result <- pollen_season(values, dates, "Lejoly", na.rm = TRUE), "2023")
+  expect_equal(result$start, dates[c(NA, 4)])
+  expect_equal(result$end, result$start)
+})
+
 test_that("a season cannot start after its end", {
   dates <- as.Date("2024-01-01") + c(0, 8, 9)
   expect_warning(result <- pollen_season(c(96, 2, 2), dates, "Jager"), "2024")

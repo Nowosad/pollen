@@ -5,6 +5,8 @@
 #' @param date unique dates of class \code{Date}, one per observation
 #' @param method A method from \code{\link{pollen_season_methods}}.
 #' @param threshold a threshold value used for the "Driessen" method
+#' @param na.rm If \code{TRUE}, omit missing concentrations within each year.
+#'   Calendar gaps are preserved and years with no observations retain missing limits.
 #'
 #' @return a data.frame with year, start and end (only year and start for "Driessen").
 #'   Undetermined limits are returned as missing dates with a warning.
@@ -37,10 +39,9 @@
 #'                  map_df(~pollen_season(value=.$hazel, date=.$date, method="95"), .id="site")
 #'
 
-pollen_season <- function(value, date, method, threshold=NULL) {
+pollen_season <- function(value, date, method, threshold = NULL, na.rm = FALSE) {
         check_pollen_data(value, date)
         if (!is.Date(date)) stop("date must contain Date values.")
-        if (anyDuplicated(date)) stop("Supply only one observation per date.")
         if (!is.character(method) || length(method) != 1L || !method %in% pollen_season_methods$method) {
                 stop("Unknown pollen season method. See pollen_season_methods.", call. = FALSE)
         }
@@ -56,7 +57,8 @@ pollen_season <- function(value, date, method, threshold=NULL) {
         df <- data.frame(value = value, date = date) %>%
                 split(., year(.[["date"]])) %>%
                 map(~arrange(., date)) %>%
-                map(~pollen_season_single_year(., value = "value", date = "date", method = method, threshold = threshold)) %>%
+                map(~pollen_season_single_year(., value = "value", date = "date", method = method,
+                                               threshold = threshold, na.rm = na.rm)) %>%
                 map_df(rbind)
         if (anyNA(df)) {
                 missing_years <- df$year[rowSums(is.na(df)) > 0]
@@ -111,10 +113,11 @@ pollen_season_end <- function(method, value, date, threshold=NULL) {
   date[indx]
 }
 
-pollen_season_single_year <- function(x, value, date, method, ...) {
+pollen_season_single_year <- function(x, value, date, method, na.rm, ...) {
+  year <- unique(year(x[[date]]))
+  if (na.rm) x <- x[!is.na(x[[value]]), ]
   start <- pollen_season_start(method = method, x[[value]], x[[date]], ...)
   end <- pollen_season_end(method = method, x[[value]], x[[date]], ...)
-  year <- unique(year(x[[date]]))
   if (length(end) > 0) {
     if (isTRUE(start > end)) start <- end <- as.Date(NA)
     df <- data.frame(year = year, start = start, end = end)
