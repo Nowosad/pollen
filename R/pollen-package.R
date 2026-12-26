@@ -9,3 +9,11 @@ check_pollen_data <- function(value, date) {
   if (length(value) != length(date)) stop("value and date must have the same length.")
   if (anyNA(date)) stop("date cannot contain missing values.")
 }
+
+has_reached <- function(x, threshold) {
+  x >= threshold * (1 - 8 * .Machine$double.eps)
+}
+
+has_exceeded <- function(x, threshold) {
+  x > threshold * (1 + 8 * .Machine$double.eps)
+}
