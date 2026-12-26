@@ -8,7 +8,7 @@ vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 bibliography: "`r system.file('refs.bib', package = 'pollen')`"
-nocite: '@Kasprzyk2014'
+nocite: '@kasprzykGammaGaussianLogistic2014'
 ---
 
 ```{r, echo = FALSE, message = FALSE}
