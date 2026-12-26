@@ -17,3 +17,8 @@ has_reached <- function(x, threshold) {
 has_exceeded <- function(x, threshold) {
   x > threshold * (1 + 8 * .Machine$double.eps)
 }
+
+# Compare the denominator with the size of its terms before cancellation.
+is_near_zero <- function(x, scale) {
+  isTRUE(abs(x) <= 8 * .Machine$double.eps * scale)
+}
