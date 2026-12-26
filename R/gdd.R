@@ -35,24 +35,24 @@ gdd <- function(tmax, tmin, tbase, tbase_max, type = "C") {
     stop("Supply a single GDD type or alias.", call. = FALSE)
   }
   if (type == "A") type <- "B"
-  cutoff <- gdd_types$cutoff[gdd_types$type == type | gdd_types$alias == type]
-  if (!length(cutoff)) stop("Unknown GDD type. See gdd_types.", call. = FALSE)
+  upper_cutoff <- gdd_types$upper_cutoff[gdd_types$type == type | gdd_types$alias == type]
+  if (!length(upper_cutoff)) stop("Unknown GDD type. See gdd_types.", call. = FALSE)
   
   if (length(tmax) != length(tmin)) stop("tmax and tmin must have the same length.")
   if (any(tmax < tmin, na.rm = TRUE)) stop("tmax cannot be lower than tmin.")
-  if (cutoff != "none" && any(tbase_max < tbase, na.rm = TRUE)) {
+  if (upper_cutoff != "none" && any(tbase_max < tbase, na.rm = TRUE)) {
     stop("tbase_max cannot be lower than tbase.")
   }
   
   tmax <- adjust_for_tbase(tmax, tbase)
   tmin <- adjust_for_tbase(tmin, tbase)
 
-  if (cutoff == "cap") {
+  if (upper_cutoff == "cap") {
     tmax <- adjust_for_tbase_max(tmax, tbase_max)
     tmin <- adjust_for_tbase_max(tmin, tbase_max)
   }
   
-  if (cutoff == "exclude_day") {
+  if (upper_cutoff == "exclude_day") {
     gdd_temp <- ifelse(tmax > tbase_max, yes = 0, no = (tmax + tmin) / 2 - tbase)
   } else {
     gdd_temp <- (tmax + tmin) / 2 - tbase

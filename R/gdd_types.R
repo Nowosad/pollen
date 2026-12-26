@@ -7,7 +7,7 @@
 #'   \item{type}{Short code for the calculation.}
 #'   \item{alias}{Descriptive name accepted in place of the code.}
 #'   \item{method}{How daily temperature is estimated.}
-#'   \item{cutoff}{Upper threshold rule. Only \code{"none"} omits the upper threshold.}
+#'   \item{upper_cutoff}{Upper threshold rule. Only \code{"none"} omits the upper threshold.}
 #'   \item{description}{How the calculation treats temperature thresholds.}
 #'   \item{reference}{Citation key in the package bibliography, or \code{NA} for a package-specific rule.}
 #'   \item{reference_case}{Corresponding method in the cited paper.}
@@ -15,12 +15,12 @@
 #'
 #' @details
 #' Each calculation type combines a \code{method} for estimating daily heat
-#' accumulation and a \code{cutoff} for handling the upper temperature threshold.
+#' accumulation and an \code{upper_cutoff} for handling the upper temperature threshold.
 #'
 #' The \code{"extrema"} method adjusts the daily minimum and maximum
 #' temperatures before averaging them (McMaster and Wilhelm, 1997).
 #'
-#' The \code{cutoff} determines how the upper threshold is applied.
+#' The \code{upper_cutoff} determines how the upper threshold is applied.
 #' \describe{
 #'   \item{\code{"none"}}{No upper threshold is applied.}
 #'   \item{\code{"cap"}}{Each temperature above the upper threshold is
@@ -31,11 +31,11 @@
 #'
 #' @examples
 #' gdd_types
-#' subset(gdd_types, cutoff == "none")
+#' subset(gdd_types, upper_cutoff == "none")
 #'
 #' @export
 gdd_types <- dplyr::tribble(
-  ~type, ~alias, ~method, ~cutoff, ~description, ~reference, ~reference_case,
+  ~type, ~alias, ~method, ~upper_cutoff, ~description, ~reference, ~reference_case,
 
   "B", "extrema", "extrema", "none",
   "Raise both daily extrema to at least the base temperature before averaging.",
