@@ -8,7 +8,6 @@ vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 bibliography: "`r system.file('refs.bib', package = 'pollen')`"
-nocite: '@Baskerville1969'
 ---
 
 ```{r, include = FALSE}
@@ -51,23 +50,24 @@ p1 <- ggplot(df_plot1) +
 p1
 ```
 
-The **pollen** package allows for calculations of growing degree days (GDD) using the `gdd()` function. 
+The `gdd()` function in **pollen** returns cumulative growing degree days (GDD).
 This function accepts up to five arguments:
 
 - `tmax` - daily maximum temperature
 - `tmin` - daily minimum temperature
 - `tbase` - base temperature
-- `tbase_max` - maximum base temperature
-- `type` - type of the GDD calculations. 
-Either "B", "C", or "D". 
-The default is "C".
+- `tbase_max` - upper temperature threshold, required for types `"C"` and `"D"`
+- `type` - a code or descriptive alias from `gdd_types`.
+  The default is `"C"` (`"extrema_capped"`).
 
-The last argument is inspired by the article by Baskerville and Emin (1969) (see Figure 1 in the mentioned paper).
+Figure 1 in @baskervilleRapidEstimationHeat1969 inspired the threshold options in `gdd()`.
+Baskerville and Emin used a sinusoidal approximation of daily temperature variation.
+The `gdd()` function averages the adjusted daily minimum and maximum temperatures and subtracts `tbase`.
+Types `"B"` and `"C"` follow Method 2 of @mcmasterGrowingDegreedaysOne1997.
 
-- Type `"B"` - The heat units are calculated based on the difference between the mean daily temperature and the threshold (`tbase`). 
-In the case when the value of `tmin` is lower than `tbase`, then it is replaced by `tbase`
-- Type `"C"` - same as type `"B"` and when the value of `tmax` is larger than `tbase_max`, then it is replaced by `tbase_max`
-- Type `"D"`- same as type `"B"` and when the value of `tmax` is larger than `tbase_max`, then no heat units are added
+- Type `"B"` raises both temperatures to at least `tbase` before averaging.
+- Type `"C"` also caps both temperatures at `tbase_max`.
+- Type `"D"` uses type `"B"` and adds no heat on days when `tmax` exceeds `tbase_max`.
 
 ```{r}
 gdd_data$type_b <- gdd(tmax = gdd_data$tmax, tmin = gdd_data$tmin, 
@@ -76,7 +76,7 @@ gdd_data$type_c <- gdd(tmax = gdd_data$tmax, tmin = gdd_data$tmin,
                        tbase = 5, tbase_max = 20, type = "C")
 gdd_data$type_d <- gdd(tmax = gdd_data$tmax, tmin = gdd_data$tmin, 
                        tbase = 5, tbase_max = 20, type = "D")
-head(gdd_data)
+gdd_data[30:32, ]
 ```
 
 Finally, let's compare these three types:
