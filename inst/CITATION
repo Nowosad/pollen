@@ -1,13 +1,18 @@
 citHeader("To cite pollen in publications, please use:")
 
-bibentry(
-        bibtype  = "Manual",
-        title = "pollen: Analysis of Aerobiological Data",
-        author = c(person("Jakub", "Nowosad")),
-        year = "2019",
-        note = "R package version 0.71",
-        url = "https://CRAN.R-project.org/package=pollen",
-        # doi = "https://doi.org/10.32614/CRAN.package.pollen",
-        textVersion = "Nowosad, Jakub (2019). pollen: Analysis of Aerobiological Data. R package version 0.71.0.
-        https://github.com/Nowosad/pollen"
+date <- c(meta[["Date/Publication"]], meta[["Date"]], meta[["Packaged"]],
+          format(Sys.Date(), "%Y"))[1L]
+year <- substr(date, 1L, 4L)
+title <- paste0(meta$Package, ": ", meta$Title)
+doi <- "10.32614/CRAN.package.pollen"
+
+bibentry(bibtype = "Manual",
+  author = person("Jakub", "Nowosad", comment = c(ORCID = "0000-0002-1057-3721")),
+  title = title,
+  year = year,
+  note = paste("R package version", meta$Version),
+  doi = doi,
+  url = meta$URL,
+  textVersion = sprintf("Nowosad, J. (%s). %s (Version %s) [R package]. https://doi.org/%s",
+                        year, title, meta$Version, doi)
 )

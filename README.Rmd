@@ -78,17 +78,9 @@ Examples of Growing degree days (GDD) calculations can be found in [the second p
 
 ## Citation
 
-To cite the `pollen` package in publications, please use:
+> `r readCitationFile("inst/CITATION", as.list(read.dcf("DESCRIPTION")[1, ]))$textVersion`
 
-Nowosad, Jakub (2019). pollen: Analysis of Aerobiological Data. R package version 0.71.0.
-  https://github.com/Nowosad/pollen
-
-LaTeX/BibTeX version can be obtained with:
-
-```
-library(pollen)
-citation("pollen")
-```
+Run `citation("pollen")` to get the citation and BibTeX entry for your installed version.
 
 ## Contributions
 

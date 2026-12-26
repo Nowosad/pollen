@@ -2,11 +2,9 @@
 ^\.Rproj\.user$
 tmp
 README.Rmd
-.travis.yml
 ^cran-comments\.md$
 ^docs$
 ^codecov\.yml$
 ^_pkgdown\.yml$
 ^pkgdown$
-^codemeta\.json$
 .github
