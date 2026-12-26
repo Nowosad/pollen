@@ -7,11 +7,16 @@
 #' @param tmin daily minimum temperature
 #' @param tbase base temperature
 #' @param tbase_max maximum base temperature
-#' @param type either "B", "C", or "D". The default is "C". Type "B" - The heat units are calculated based on the difference between the mean daily temperature and the threshold (`tbase`). In the case when the value of `tmin` is lower than `tbase`, then it is replaced by `tbase`. Type `"C"` - same as type `"B"` and when the value of `tmax` is larger than `tbase_max`, then it is replaced by `tbase_max`. Type `"D"`- same as type `"B"` and when the value of `tmax` is larger than `tbase_max`, then no heat units are added.
+#' @param type A code or alias from \code{\link{gdd_types}}.
+#'   Type \code{"B"} raises both temperatures to at least \code{tbase}.
+#'   Type \code{"C"} (the default) also caps both at \code{tbase_max}.
+#'   Type \code{"D"} uses B but contributes zero on days when the maximum
+#'   exceeds \code{tbase_max}.
 #'
 #' @return a numeric vector with GDD values
 #'
 #' @references Baskerville, G., & Emin, P. (1969). Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures. Ecology, 50(3), 514-517. doi:10.2307/1933912
+#' @references McMaster, G. S., & Wilhelm, W. W. (1997). Growing degree-days: one equation, two interpretations. Agricultural and Forest Meteorology, 87, 291-300. doi:10.1016/S0168-1923(97)00027-0
 #'
 #' @export
 #' 
@@ -26,27 +31,30 @@
 #'
 gdd <- function(tmax, tmin, tbase, tbase_max, type = "C") {
   
-  if (!type %in% c("A", "B", "C", "D")){
-    stop('The type argument must be either "A", "B", "C", or "D"', call. = FALSE)
+  if (length(type) != 1L || is.na(type)) {
+    stop("Supply a single GDD type or alias.", call. = FALSE)
+  }
+  if (type == "A") type <- "B"
+  cutoff <- gdd_types$cutoff[gdd_types$type == type | gdd_types$alias == type]
+  if (!length(cutoff)) stop("Unknown GDD type. See gdd_types.", call. = FALSE)
+  
+  if (length(tmax) != length(tmin)) stop("tmax and tmin must have the same length.")
+  if (any(tmax < tmin, na.rm = TRUE)) stop("tmax cannot be lower than tmin.")
+  if (cutoff != "none" && any(tbase_max < tbase, na.rm = TRUE)) {
+    stop("tbase_max cannot be lower than tbase.")
   }
   
-  # if (type == "A"){
-  #   tbase = 0
-  # }
-  
-  if (type %in% c("A", "B", "C", "D")){
-    tmax <- adjust_for_tbase(tmax, tbase)
-    tmin <- adjust_for_tbase(tmin, tbase)
-  }
-  
-  if (type %in% c("C")){
+  tmax <- adjust_for_tbase(tmax, tbase)
+  tmin <- adjust_for_tbase(tmin, tbase)
+
+  if (cutoff == "cap") {
     tmax <- adjust_for_tbase_max(tmax, tbase_max)
     tmin <- adjust_for_tbase_max(tmin, tbase_max)
   }
   
-  if (type == "D"){
+  if (cutoff == "exclude_day") {
     gdd_temp <- ifelse(tmax > tbase_max, yes = 0, no = (tmax + tmin) / 2 - tbase)
-  } else if (type %in% c("A", "B", "C")){
+  } else {
     gdd_temp <- (tmax + tmin) / 2 - tbase
   }
 
