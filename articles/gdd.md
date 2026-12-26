@@ -10,6 +10,7 @@ different methods.
 Let’s start with attaching a set of package used in this vignette:
 
 ``` r
+
 library(pollen)
 library(ggplot2)
 library(tidyr)
@@ -23,6 +24,7 @@ columns:
 - `tmin` - this value would represent a minimum temperature in real data
 
 ``` r
+
 data("gdd_data", package = "pollen")
 head(gdd_data)
 #>   day tmax tmin
@@ -37,6 +39,7 @@ head(gdd_data)
 We can vizualize the `gdd_data` dataset using the **ggplot2** package:
 
 ``` r
+
 df_plot1 <- pivot_longer(gdd_data, tmax:tmin)
 p1 <- ggplot(df_plot1) +
   geom_line(aes(day, value, color = name))
@@ -73,6 +76,7 @@ Wilhelm (1997).
   exceeds `tbase_max`.
 
 ``` r
+
 gdd_data$type_b <- gdd(tmax = gdd_data$tmax, tmin = gdd_data$tmin, 
                        tbase = 5, type = "B")
 gdd_data$type_c <- gdd(tmax = gdd_data$tmax, tmin = gdd_data$tmin, 
@@ -89,6 +93,7 @@ gdd_data[30:32, ]
 Finally, let’s compare these three types:
 
 ``` r
+
 df_plot2 <- pivot_longer(gdd_data, type_b:type_d)
 p2 <- ggplot(df_plot2) +
   geom_line(aes(day, value, color = name))

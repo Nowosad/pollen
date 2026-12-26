@@ -6,6 +6,7 @@ calculations, such as determination of pollen season limits or
 replacement of outliers in a pollen count data.
 
 ``` r
+
 library(pollen)
 ```
 
@@ -22,6 +23,7 @@ in the **pollen** package. It has five variables:
 - hazel - pollen concentration of hazel (grains/m3)
 
 ``` r
+
 data("pollen_count")
 head(pollen_count)
 #>   site       date alder birch hazel
@@ -41,6 +43,7 @@ determines pollen season limits. It can be calculated independently for
 each site, for example Oz:
 
 ``` r
+
 df <- subset(pollen_count, site == "Oz")
 pollen_season(value = df$birch, date = df$date, method = "95")
 #>    year      start        end
@@ -59,6 +62,7 @@ pollen_season(value = df$birch, date = df$date, method = "95")
 … and Atlantis:
 
 ``` r
+
 df2 <- subset(pollen_count, site == "Atlantis")
 pollen_season(value = df2$alder, date = df2$date, method = "95")
 #> Warning: Could not determine pollen season limits for 2007.
@@ -83,6 +87,7 @@ In combination with the **purrr** package (or the base
 to calculate pollen season limits for many sites:
 
 ``` r
+
 library(purrr)
 pollen_count %>%
   split(., .$site) %>%
@@ -136,6 +141,7 @@ Next possibility is to compare many methods for determination of pollen
 season limits for one measurement site. Let’s try it for Oz:
 
 ``` r
+
 df <- subset(pollen_count, site == "Oz")
 ```
 
@@ -144,6 +150,7 @@ the [`map_dfr()`](https://purrr.tidyverse.org/reference/map_dfr.html)
 function:
 
 ``` r
+
 ps_methods <- c("90", "95", "98", "Mesa", "Jager", "Lejoly")
 names(ps_methods) <- ps_methods
 df_seasons <- ps_methods %>%
@@ -173,6 +180,7 @@ be larger than the background to be replaced. This method can be applied
 on a single site:
 
 ``` r
+
 df <- subset(pollen_count, site == "Shire")
 new_df <- outliers_replacer(value = df$alder, date = df$date)
 identical(df, new_df)
@@ -182,6 +190,7 @@ identical(df, new_df)
 Or a group of sites:
 
 ``` r
+
 library(purrr)
 new_pollen_count <- pollen_count %>%
   split(., .$site) %>%

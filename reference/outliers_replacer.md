@@ -47,6 +47,7 @@ Dynamics, Aerobiologia 30(4), 369-83.
 ## Examples
 
 ``` r
+
 data(pollen_count)
 df <- subset(pollen_count, site=='Shire')
 new_df <- outliers_replacer(df$birch, df$date)

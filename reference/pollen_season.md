@@ -74,6 +74,7 @@ southern part of the Netherlands, Grana, 29(1), 79-86.
 ## Examples
 
 ``` r
+
 data(pollen_count)
 df <- subset(pollen_count, site=='Oz')
 pollen_season(value=df$birch, date=df$date, method="95")
