@@ -35,6 +35,14 @@ outliers_replacer <- function(value, date, threshold = 5, sum_percent = 100, na.
         check_pollen_data(value, days)
         if (!is.Date(days)) stop("date must contain Date values or YYYY-MM-DD strings.")
         if (anyDuplicated(days)) stop("Supply only one observation per date.")
+        if (!is.numeric(threshold) || length(threshold) != 1L ||
+            !is.finite(threshold) || threshold < 1) {
+                stop("threshold must be a single finite number >= 1.")
+        }
+        if (!is.numeric(sum_percent) || length(sum_percent) != 1L ||
+            !is.finite(sum_percent) || sum_percent <= 0) {
+                stop("sum_percent must be a single positive finite number.")
+        }
         if (!length(value)) return(data.frame(value = value, date = date))
         df <- data.frame(value = value, date = days) %>%
                 split(., year(.[["date"]])) %>%

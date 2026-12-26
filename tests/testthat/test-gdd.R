@@ -12,6 +12,14 @@ test_that("GDD types and aliases apply the correct cutoffs", {
   }
 })
 
+test_that("GDD accepts daily cutoffs and rejects mismatched lengths", {
+  tmax <- c(10, 20)
+  tmin <- c(2, 8)
+  expect_equal(gdd(tmax, tmin, c(4, 6), c(12, 16)), c(3, 9))
+  expect_error(gdd(tmax, tmin, 1:4, type = "B"), "tbase")
+  expect_error(gdd(11:14, 6:9, 5, c(15, 16)), "tbase_max")
+})
+
 test_that("GDD rejects invalid types, temperatures and cutoffs", {
   expect_error(gdd(25, 0, 5, 20, "extrema_c"), "type")
   expect_error(gdd(c(10, 15), 5, 5, 20), "length")

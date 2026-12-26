@@ -1,3 +1,11 @@
+test_that("outlier cutoffs must be valid single numbers", {
+  date <- as.Date("2024-01-01")
+  expect_error(outliers_replacer(1, date, threshold = 0.5), "threshold")
+  expect_error(outliers_replacer(1, date, threshold = c(2, 3)), "threshold")
+  expect_error(outliers_replacer(1, date, sum_percent = 0), "sum_percent")
+  expect_error(outliers_replacer(1, date, sum_percent = Inf), "sum_percent")
+})
+
 test_that("outliers are replaced by the weighted background in input order", {
   dates <- format(as.Date("2024-01-01") + c(2, 0, 1, 3, 4))
   result <- outliers_replacer(c(100, 3, 6, 6, 3), dates)

@@ -2,11 +2,12 @@ test_that("unknown base temperature types point to the available types", {
   expect_error(base_temp(c(20, 15), c(10, 15), "sd"), "base_temp_types")
 })
 
-test_that("all methods recover a known base temperature", {
-  tavg <- c(25, 20, 15, 10)
-  d <- 300 / (tavg - 5)
-  for (type in c("sd_gdd", "sd_day", "cv_day", "y_i")) {
-    expect_equal(base_temp(tavg, d, type), 5)
+test_that("base temperature methods give distinct estimates for imperfect data", {
+  tavg <- c(24, 18, 12)
+  d <- c(2, 6, 8)
+  expected <- c(sd_gdd = 9, sd_day = 6, cv_day = 5, y_i = 8)
+  for (type in names(expected)) {
+    expect_equal(base_temp(tavg, d, type), expected[[type]])
   }
 })
 

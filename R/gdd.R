@@ -39,6 +39,13 @@ gdd <- function(tmax, tmin, tbase, tbase_max, type = "C") {
   if (!length(upper_cutoff)) stop("Unknown GDD type. See gdd_types.", call. = FALSE)
   
   if (length(tmax) != length(tmin)) stop("tmax and tmin must have the same length.")
+  valid_lengths <- c(1L, length(tmax))
+  if (!length(tbase) %in% valid_lengths) {
+    stop("tbase must have length 1 or the same length as tmax.")
+  }
+  if (upper_cutoff != "none" && !length(tbase_max) %in% valid_lengths) {
+    stop("tbase_max must have length 1 or the same length as tmax.")
+  }
   if (any(tmax < tmin, na.rm = TRUE)) stop("tmax cannot be lower than tmin.")
   if (upper_cutoff != "none" && any(tbase_max < tbase, na.rm = TRUE)) {
     stop("tbase_max cannot be lower than tbase.")
