@@ -2,18 +2,19 @@
 #'
 #' This function calculates the start and the end of pollen season for each year
 #' @param value pollen concentration values
-#' @param date dates 
-#' @param method the pollen season method - "90", "95", "98", "Mesa", "Jager", "Lejoly", or "Driessen"
+#' @param date unique dates of class \code{Date}, one per observation
+#' @param method A method from \code{\link{pollen_season_methods}}.
 #' @param threshold a threshold value used for the "Driessen" method
 #'
-#' @return a data.frame object with year, date of pollen season start and date of pollen season end
+#' @return a data.frame with year, start and end (only year and start for "Driessen").
+#'   Undetermined limits are returned as missing dates with a warning.
 #' @importFrom lubridate year is.Date
 #' @importFrom purrr %>% map map_df
 #' @importFrom dplyr arrange
 #'
 #' @references Nilsson S. and Persson S.: 1981, Tree pollen spectra in the Stockholm region (Sweden) 1973-1980, Grana 20, 179-182.
+#' @references Goldberg C., Buch H., Moseholm L. and Weeke E.R.: 1988, Airborne pollen records in Denmark, 1977-1986, Grana 27, 209-217.
 #' @references Andersen T.B.: 1991, A model to predict the beginning of the pollen season, Grana 30, 269-275.
-#' @references Torben B.A.: 1991, A model to predict the beginning of the pollen season, Grana 30, 269-275.
 #' @references Galan C., Emberlin J., Dominguez E., Bryant R.H. and Villamandos F.: 1995, A comparative analysis of daily variations in the Gramineae pollen counts at Cordoba, Spain and London, UK, Grana 34, 189-198.
 #' @references Sanchez-Mesa J.A., Smith M., Emberlin J., Allitt U., Caulton E. and Galan C.: 2003, Characteristics of grass pollen seasons in areas of southern Spain and the United Kingdom, Aerobiologia 19, 243-250.
 #' @references Jager S., Nilsson S., Berggren B., Pessi A.M., Helander M. and Ramfjord H.: 1996, Trends of some airborne tree pollen in the Nordic countries and Austria, 1980-1993. A comparison between Stockholm, Trondheim, Turku and Vienna, Grana 35, 171-178.
@@ -37,80 +38,75 @@
 #'
 
 pollen_season <- function(value, date, method, threshold=NULL) {
+        check_pollen_data(value, date)
+        if (!is.Date(date)) stop("date must contain Date values.")
+        if (anyDuplicated(date)) stop("Supply only one observation per date.")
+        if (!is.character(method) || length(method) != 1L || !method %in% pollen_season_methods$method) {
+                stop("Unknown pollen season method. See pollen_season_methods.", call. = FALSE)
+        }
+        if (method == "Driessen" && (!is.numeric(threshold) || length(threshold) != 1L ||
+                                    !is.finite(threshold) || threshold <= 0)) {
+                stop("Driessen requires a positive threshold.")
+        }
+        if (!length(value)) {
+                df <- data.frame(year = numeric(), start = date)
+                if (method != "Driessen") df$end <- date
+                return(df)
+        }
         df <- data.frame(value = value, date = date) %>%
                 split(., year(.[["date"]])) %>%
                 map(~arrange(., date)) %>%
                 map(~pollen_season_single_year(., value = "value", date = "date", method = method, threshold = threshold)) %>%
                 map_df(rbind)
-        if (anyNA(df)) warning("NA values were found in the input data.", immediate. = TRUE)
+        if (anyNA(df)) {
+                missing_years <- df$year[rowSums(is.na(df)) > 0]
+                warning("Could not determine pollen season limits for ",
+                        paste(missing_years, collapse = ", "), ".", call. = FALSE)
+        }
         return(df)
 }
 
 pollen_season_start <- function(method, value, date, threshold=NULL) {
-  if (!(is.character(method))) stop("Object method should be of class character.")
-  if (!(is.numeric(value))) stop("Object value should be of class numeric.")
-  if (!(is.Date(date))) stop("Object date should be of class Date")
-
   if (method == "90") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.05))
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 5))
   } else if (method == "95") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.025))
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 2.5))
   } else if (method == "98") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.01))
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 1))
   } else if (method == "Mesa") {
     threshold <- 30
-    indx <- match(TRUE, value > threshold)
+    indx <- match(TRUE, has_reached(value, threshold) | is.na(value))
+    if (is.na(value[indx])) indx <- NA_integer_
   } else if (method == "Jager") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.01))
-    seven_subsequent_zeros <- subsequent_zeros(value = value, indx = indx, length = 7)
-    if (seven_subsequent_zeros) {
-      indx <- indx + 8
-      while (is_zero(value[indx])) {
-        indx <- indx + 1
-      }
-    }
+    positive <- which(value > 0)
+    gap <- c(diff(as.numeric(date[positive])), Inf)
+    indx <- positive[match(TRUE, has_exceeded(value[positive], sum(value) / 100) & gap <= 7)]
   } else if (method == "Lejoly") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.05))
-    while (!(value[indx] > (sum(value) * 0.01))) {
-      indx <- indx + 1
-    }
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 5) & has_reached(value, sum(value) / 100))
   } else if (method == "Driessen") {
-    if (is.null(threshold)) stop("Threshold value is missing.")
-    indx <- match(TRUE, cumsum(value) > threshold)
-  } else {
-    stop("There isn't a method called ", method, "!")
+    indx <- match(TRUE, has_reached(cumsum(value), threshold))
   }
   date[indx]
 }
 
 pollen_season_end <- function(method, value, date, threshold=NULL) {
-  if (!(is.character(method))) stop("Object method should be of class character.")
-  if (!(is.numeric(value))) stop("Object value should be of class numeric.")
-  if (!(is.Date(date))) stop("Object data should be of class Date")
-
   if (method == "90" | method == "Jager") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.95))
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 95))
   } else if (method == "95") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.975))
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 97.5))
   } else if (method == "98") {
-    indx <- match(TRUE, cumsum(value) > (sum(value) * 0.99))
+    indx <- match(TRUE, has_reached(100 * cumsum(value) / sum(value), 99))
   } else if (method == "Mesa") {
     threshold <- 30
-    above_threshold <- which(value > threshold)
-    len_ab_thres <- length(above_threshold)
-    indx <- above_threshold[[len_ab_thres]]
+    above_threshold <- which(has_reached(value, threshold) | is.na(value))
+    indx <- rev(above_threshold)[1]
+    if (is.na(value[indx])) indx <- NA_integer_
   } else if (method == "Lejoly") {
-    above_threshold <- which(value > (sum(value) * 0.01))
-    len_ab_thres <- length(above_threshold)
-    indx <- above_threshold[[len_ab_thres]]
-    while (!(sum(value[indx:(indx + 2)]) >= (sum(value) * 0.03))) {
-      len_ab_thres <- len_ab_thres - 1
-      indx <- above_threshold[[len_ab_thres]]
-    }
+    trailing <- value + value[match(date - 1, date)] + value[match(date - 2, date)]
+    above_threshold <- which(has_exceeded(value, sum(value) / 100) & has_reached(trailing, sum(value) * 3 / 100))
+    indx <- rev(above_threshold)[1]
   } else if (method == "Driessen") {
     indx <- NULL
-  } else {
-    stop("There isn't a method called: ", method)
   }
   date[indx]
 }
@@ -120,17 +116,10 @@ pollen_season_single_year <- function(x, value, date, method, ...) {
   end <- pollen_season_end(method = method, x[[value]], x[[date]], ...)
   year <- unique(year(x[[date]]))
   if (length(end) > 0) {
+    if (isTRUE(start > end)) start <- end <- as.Date(NA)
     df <- data.frame(year = year, start = start, end = end)
   } else {
     df <- data.frame(year = year, start = start)
   }
   return(df)
-}
-
-subsequent_zeros <- function(value, indx, length=6) {
-  is_zero(value[indx + seq_len(length)]) %>% all(.)
-}
-
-is_zero <- function(value) {
-  value == 0.0
 }
