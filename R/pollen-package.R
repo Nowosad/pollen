@@ -12,7 +12,10 @@ check_pollen_data <- function(value, date) {
     stop("value must contain only finite non-negative concentrations or missing values.")
   }
   if (length(value) != length(date)) stop("value and date must have the same length.")
-  if (anyNA(date)) stop("date cannot contain missing values.")
+  if (!is.Date(date)) stop("date must contain Date values.")
+  if (any(!is.finite(date)) || any(as.numeric(date) %% 1 != 0)) {
+    stop("date must contain valid, whole calendar days.")
+  }
   if (anyDuplicated(date)) stop("Supply only one observation per date.")
 }
 

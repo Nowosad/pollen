@@ -41,7 +41,6 @@
 
 pollen_season <- function(value, date, method, threshold = NULL, na.rm = FALSE) {
         check_pollen_data(value, date)
-        if (!is.Date(date)) stop("date must contain Date values.")
         if (!is.character(method) || length(method) != 1L || !method %in% pollen_season_methods$method) {
                 stop("Unknown pollen season method. See pollen_season_methods.", call. = FALSE)
         }

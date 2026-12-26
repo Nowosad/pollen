@@ -19,6 +19,8 @@
 #' pollen_index(value = df$birch, date = df$date)
 
 pollen_index = function(value, date, na.rm = FALSE){
+        if (is.character(date) || is.factor(date)) date <- as.Date(date)
+        if (inherits(date, "POSIXt")) date <- lubridate::as_date(date)
         check_pollen_data(value, date)
         if (all(is.na(value))) return(NA_real_)
         years <- year(date)
